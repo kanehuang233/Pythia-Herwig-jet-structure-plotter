@@ -157,15 +157,4 @@ Error bars are statistical only: $\sqrt{N}$ for a bin with $N$ jets, scaled like
 
 The script prints, for each file, how many jets it skipped because a value was invalid (−1) and how many fell outside the plotted range. It also warns if two files were skimmed with different settings.
 
-## References
 
-- Delphes: J. de Favereau et al., JHEP 02 (2014) 057, [arXiv:1307.6346](https://arxiv.org/abs/1307.6346)
-- FastJet: M. Cacciari, G. P. Salam, G. Soyez, Eur. Phys. J. C 72 (2012) 1896, [arXiv:1111.6097](https://arxiv.org/abs/1111.6097)
-- N-subjettiness: J. Thaler, K. Van Tilburg, JHEP 03 (2011) 015, [arXiv:1011.2268](https://arxiv.org/abs/1011.2268)
-- Soft drop: A. J. Larkoski, S. Marzani, G. Soyez, J. Thaler, JHEP 05 (2014) 146, [arXiv:1402.2657](https://arxiv.org/abs/1402.2657)
-- Energy correlation functions and $C_2$: A. J. Larkoski, G. P. Salam, J. Thaler, JHEP 06 (2013) 108, [arXiv:1305.0007](https://arxiv.org/abs/1305.0007)
-- Les Houches angularity: P. Gras et al., JHEP 07 (2017) 091, [arXiv:1704.03878](https://arxiv.org/abs/1704.03878)
-
-## License
-
-No license has been chosen yet. Contact the authors before reusing the code.
