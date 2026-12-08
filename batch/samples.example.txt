@@ -1,0 +1,3 @@
+root://eosuser.cern.ch//eos/user/u/username/delphes/pythia/model_a.root root://eosuser.cern.ch//eos/user/u/username/jet_variables/pythia
+root://eosuser.cern.ch//eos/user/u/username/delphes/herwig/model_a.root root://eosuser.cern.ch//eos/user/u/username/jet_variables/herwig
+/path/to/delphes/pythia/model_b.root /path/to/jet_variables/pythia

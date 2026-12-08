@@ -1,0 +1,12 @@
+# Job lists with personal paths; samples.example.txt shows the format.
+batch/samples.txt
+batch/condor_logs/*
+!batch/condor_logs/.gitkeep
+
+# Inputs and outputs
+*.root
+/plots/
+/test_runs/
+
+__pycache__/
+*.pyc

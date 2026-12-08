@@ -1,0 +1,37 @@
+# HTCondor jobs: skim_jss_to_json.C on every Delphes file listed in samples.txt.
+#
+# samples.txt holds one job per line, as two space-separated columns:
+#   INPUT OUTDIR
+# INPUT is a Delphes ROOT file (XRootD URL or a path the worker node can read)
+# and OUTDIR is the output directory (XRootD URL or a path the worker node can
+# write); see samples.example.txt and run_jss_skim_condor.sh.
+#
+# Submit from this directory, in a shell where ROOT is set up and DELPHES_DIR
+# points to the Delphes build directory:
+#   condor_submit jss_skim.sub
+universe = vanilla
+executable = run_jss_skim_condor.sh
+# Particle stage for every job: visible, darkHadron or smHadron.
+stage = visible
+arguments = "$(input) $(outdir) $(stage)"
+batch_name = jss_skim
+should_transfer_files = YES
+transfer_input_files = ../skim_jss_to_json.C
+transfer_output_files = ""
+getenv = PATH, ROOTSYS, LD_LIBRARY_PATH, PYTHONPATH, DELPHES_DIR, PYTHIA8
+request_cpus = 1
+# The skim peaked at about 70 MB on 100000-event files.
+request_memory = 2000
+# Room for the local copy of the input (about 7 GB for 100000 events) and the output.
+request_disk = 12GB
+# CERN lxplus settings: remove both lines on other HTCondor pools.
++WantOS = "el9"
+# A 100000-event file took 2-5 minutes; microcentury allows 1 hour.
++JobFlavour = "microcentury"
+output = condor_logs/$(ClusterId).$(ProcId).out
+error = condor_logs/$(ClusterId).$(ProcId).err
+log = condor_logs/$(ClusterId).events.log
+# Keep failed jobs in the queue, on hold, instead of letting them leave.
+on_exit_hold = (ExitBySignal == True) || (ExitCode != 0)
+
+queue input,outdir from samples.txt
