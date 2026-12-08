@@ -33,6 +33,9 @@ The skim reads the generator-level `Particle` branch of the `Delphes` tree, not 
 export DELPHES_DIR=/path/to/Delphes
 export LD_LIBRARY_PATH=$DELPHES_DIR:$LD_LIBRARY_PATH
 export ROOT_INCLUDE_PATH=$DELPHES_DIR:$DELPHES_DIR/external:$ROOT_INCLUDE_PATH
+# Only if Delphes was built with Pythia 8, i.e. `ldd $DELPHES_DIR/libDelphes.so` lists libpythia8.so:
+export PYTHIA8=/path/to/pythia8
+export LD_LIBRARY_PATH=$PYTHIA8/lib:$LD_LIBRARY_PATH
 
 root -l -b -q 'skim_jss_to_json.C("sample.root", "sample.json", "visible")'
 ```
@@ -107,7 +110,7 @@ The particle selection and jet definition are those of `process_to_json.C` in th
 ## Running on HTCondor
 
 1. List the jobs in `batch/samples.txt`: one line per Delphes file, with the input file and the output directory separated by a space. Either can be an XRootD URL (`root://host//path`) or a path the worker nodes can access; see `batch/samples.example.txt`. The file is not tracked by git.
-2. In a shell with ROOT set up, export `DELPHES_DIR`, and `PYTHIA8` too if your Delphes build needs Pythia's libraries.
+2. In a shell with ROOT set up, export `DELPHES_DIR`. If `libDelphes.so` links `libpythia8.so`, also export `PYTHIA8`, the Pythia 8 installation directory; the job adds `$PYTHIA8/lib` to the library path.
 3. Submit from `batch/`:
    ```bash
    cd batch
@@ -130,7 +133,8 @@ python3 plot_jss_1d.py \
 
 - The k-th `--pythia` file and the k-th `--herwig` file are the same sample point and share a colour. Pythia is solid and Herwig is dashed. The script prints the pairing first, so check it when the two generators name their files differently.
 - Either generator can be left out, and the lists can differ in length.
-- The ratio panel shows Herwig/Pythia for every sample point with both generators. With only one generator, each file is divided by the first file in its figure.
+- The legend shows one entry per generator (line style) and one per sample point (colour). The sample-point names come from `--labels`, one per point, in order. Without `--labels`, each name is the JSON file name, with the `LambdaNPHV_X_mpiLambda_Y` scan names of our samples shortened. `--pythia-label` and `--herwig-label` rename the generators.
+- `--ratio` adds a ratio panel, meant for a few sample points, for example one Pythia file and its Herwig counterpart. It shows Herwig/Pythia for every sample point with both generators. With only one generator, each file is divided by the first file in its figure.
 - There is no limit on the number of files. One figure holds at most 8 sample points, one per palette colour. More points are split over numbered figures (`mass_1.pdf`, `mass_2.pdf`, …), and each point keeps its colour across all variables.
 - The plotted variables default to `mass msd lha c2 tau21 tau32`. Choose others with `--variables`; any field of the JSON works.
 
@@ -138,6 +142,8 @@ Useful options:
 
 | Option | Effect |
 |---|---|
+| `--labels "m = 10 GeV" "m = 20 GeV"` | legend names of the sample points |
+| `--ratio` | add the ratio panel |
 | `--norm jets` / `--norm events` | $1/N_\text{jets}\,dN/dx$ (shape, the default) or $1/N_\text{events}\,dN/dx$ |
 | `--abseta-max 2.4` | keep jets with $\lvert\eta\rvert < 2.4$ |
 | `--ptmin`, `--ptmax` | tighter $p_T$ window than the skim's |
@@ -147,7 +153,9 @@ Useful options:
 | `--per-figure 4` | fewer sample points per figure |
 | `--logy`, `--ratio-range 0.8 1.2` | axis settings |
 
-Error bars are Poisson. The script prints, for each file, how many jets it skipped because a value was invalid (−1) and how many fell outside the plotted range. It also warns if two files were skimmed with different settings.
+Error bars are statistical only: $\sqrt{N}$ for a bin with $N$ jets, scaled like the bin content. Ratio error bars add the two relative uncertainties in quadrature, which assumes independent samples. The skim stores no event weights, so the samples must be unweighted.
+
+The script prints, for each file, how many jets it skipped because a value was invalid (−1) and how many fell outside the plotted range. It also warns if two files were skimmed with different settings.
 
 ## References
 

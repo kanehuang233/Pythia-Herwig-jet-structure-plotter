@@ -59,6 +59,8 @@
 //   delphes=/path/to/Delphes   # the Delphes build directory (holds libDelphes.so)
 //   export LD_LIBRARY_PATH="$delphes:$LD_LIBRARY_PATH"
 //   export ROOT_INCLUDE_PATH="$delphes:$delphes/external:$ROOT_INCLUDE_PATH"
+//   # if libDelphes.so was built with Pythia 8 (ldd lists libpythia8.so):
+//   export LD_LIBRARY_PATH="/path/to/pythia8/lib:$LD_LIBRARY_PATH"
 //
 // Usage:
 //   root -l -b -q 'skim_jss_to_json.C("input.root", "output.json", "visible")'

@@ -9,7 +9,13 @@ model parameters) and share a colour, so give both lists in the same order.
 Either list may be left out or be shorter than the other. The pairing is
 printed before plotting.
 
-Each variable gets one figure with a ratio panel:
+Legend: the line style marks the generator (names set by --pythia-label and
+--herwig-label) and the colour marks the sample point (names set by --labels;
+the default is the file name, with the LambdaNPHV_X_mpiLambda_Y scan names
+shortened).
+
+Each variable gets one figure. --ratio adds a ratio panel, meant for a few
+sample points, e.g. one Pythia file and its Herwig counterpart:
   - with both generators: Herwig / Pythia for every sample point that has both;
   - with one generator: every file over the first file of the figure ("ref.").
 At most --per-figure sample points share a figure (default and maximum 8, the
@@ -21,7 +27,8 @@ Normalisation (--norm):
           including jets outside the plotted range (shape comparison).
   events  1/N_events dN/dx, where N_events is the file's n_events_read
           (keeps differences in the number of jets per event).
-Error bars are Poisson; ratio error bars combine both histograms' uncertainties.
+Error bars are Poisson sqrt(N); ratio error bars combine both histograms'
+uncertainties, treating the samples as independent.
 
 A jet whose value of a variable is the skim's invalid value (-1) is skipped for
 that variable only and counted in the printed summary. Eta and phi, where -1 is
@@ -72,6 +79,8 @@ LINESTYLES = {"pythia": "-", "herwig": "--"}
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600",
           "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+# Line widths in points: histogram and ratio lines, their error bars.
+LINE_WIDTH, ERROR_WIDTH = 0.9, 0.6
 plt.rcParams.update({"text.color": INK, "axes.labelcolor": INK})
 
 
@@ -106,7 +115,11 @@ def parse_args():
     parser.add_argument("--per-figure", type=int, default=len(COLORS),
                         help=f"Sample points per figure (1-{len(COLORS)}).")
     parser.add_argument("--logy", action="store_true", help="Log y axis for every variable.")
-    parser.add_argument("--ratio-range", nargs=2, type=float, default=[0.5, 1.5], metavar=("LOW", "HIGH"))
+    parser.add_argument("--ratio", action="store_true",
+                        help="Add a ratio panel: Herwig/Pythia per sample point with both "
+                             "generators, otherwise each file over the first one.")
+    parser.add_argument("--ratio-range", nargs=2, type=float, default=[0.5, 1.5], metavar=("LOW", "HIGH"),
+                        help="y range of the ratio panel (with --ratio).")
     parser.add_argument("--title", default="", help="Extra line in the plot annotation.")
     args = parser.parse_args()
     if not args.pythia and not args.herwig:
@@ -217,8 +230,8 @@ def steps(edges, values):
 
 def draw(ax, edges, values, errors, color, linestyle):
     centres = 0.5 * (edges[1:] + edges[:-1])
-    ax.plot(*steps(edges, values), color=color, linestyle=linestyle, linewidth=1.5)
-    ax.errorbar(centres, values, yerr=errors, fmt="none", ecolor=color, elinewidth=1)
+    ax.plot(*steps(edges, values), color=color, linestyle=linestyle, linewidth=LINE_WIDTH)
+    ax.errorbar(centres, values, yerr=errors, fmt="none", ecolor=color, elinewidth=ERROR_WIDTH)
 
 
 def style_axes(ax):
@@ -230,11 +243,15 @@ def style_axes(ax):
 
 
 def plot_figure(variable, points, edges, args, context, out_stem):
-    """One figure: every sample point of this figure, both generators, ratio panel."""
+    """One figure: every sample point of this figure, both generators, optional ratio panel."""
     paired = context["paired"]
-    fig, (ax, rax) = plt.subplots(2, 1, figsize=(6.4, 6.4), sharex=True,
-                                  gridspec_kw={"height_ratios": [3, 1], "hspace": 0.06})
-    rax.axhline(1., color=AXIS, linewidth=1)
+    if args.ratio:
+        fig, (ax, rax) = plt.subplots(2, 1, figsize=(6.4, 6.4), sharex=True,
+                                      gridspec_kw={"height_ratios": [3, 1], "hspace": 0.06})
+        rax.axhline(1., color=AXIS, linewidth=0.8)
+    else:
+        fig, ax = plt.subplots(figsize=(6.4, 4.8))
+        rax = None
     reference = None
     drawn = []
     for i, point in enumerate(points):
@@ -245,6 +262,8 @@ def plot_figure(variable, points, edges, args, context, out_stem):
                 hists[generator] = histogram(point[generator], variable, edges, args.norm)
                 draw(ax, edges, *hists[generator], color, LINESTYLES[generator])
                 drawn.append(hists[generator][0])
+        if rax is None:
+            continue
         if paired:
             if len(hists) == 2:
                 draw(rax, edges, *ratio(hists["herwig"], hists["pythia"]), color, LINESTYLES["herwig"])
@@ -256,11 +275,11 @@ def plot_figure(variable, points, edges, args, context, out_stem):
                 draw(rax, edges, *ratio(hist, reference), color, LINESTYLES[generator])
 
     # Legend: line style = generator, colour = sample point.
-    handles = [Line2D([], [], color=INK, linestyle=LINESTYLES[g], linewidth=1.5, label=context["names"][g])
+    handles = [Line2D([], [], color=INK, linestyle=LINESTYLES[g], linewidth=LINE_WIDTH, label=context["names"][g])
                for g in context["generators"]]
     for i, point in enumerate(points):
-        ref_mark = " (ref.)" if not paired and i == 0 and len(points) > 1 else ""
-        handles.append(Line2D([], [], color=COLORS[i], linewidth=3, label=point["label"] + ref_mark))
+        ref_mark = " (ref.)" if rax is not None and not paired and i == 0 and len(points) > 1 else ""
+        handles.append(Line2D([], [], color=COLORS[i], linewidth=2, label=point["label"] + ref_mark))
     ncol = 1 if len(handles) <= 6 else 2
     ax.legend(handles=handles, loc="upper right", fontsize=8, frameon=False, ncol=ncol)
 
@@ -281,11 +300,15 @@ def plot_figure(variable, points, edges, args, context, out_stem):
     ax.set_xlim(edges[0], edges[-1])
     ax.set_title(context["annotation"], loc="left", fontsize=9, color=INK_2, linespacing=1.4)
 
-    rax.set_ylim(*args.ratio_range)
-    rax.set_ylabel(f"{context['names']['herwig']} / {context['names']['pythia']}" if paired else "Ratio to ref.")
-    rax.set_xlabel(VARIABLES[variable][0] if variable in VARIABLES else variable)
+    bottom = ax
+    if rax is not None:
+        rax.set_ylim(*args.ratio_range)
+        rax.set_ylabel(f"{context['names']['herwig']} / {context['names']['pythia']}" if paired else "Ratio to ref.")
+        bottom = rax
+    bottom.set_xlabel(VARIABLES[variable][0] if variable in VARIABLES else variable)
     for axis in (ax, rax):
-        style_axes(axis)
+        if axis is not None:
+            style_axes(axis)
 
     os.makedirs(args.outdir, exist_ok=True)
     for fmt in args.formats:
