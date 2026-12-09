@@ -116,7 +116,7 @@ void select_particles(std::vector<fastjet::PseudoJet> &event, TClonesArray *bran
         }
         else {  // "visible": drop neutrinos, the invisible HV particles 51 and 53,
                 // and any stable dark-sector particle
-            keep = pid != 12 && pid != 14 && pid != 16 && pid != 51 && pid != 53 && pid <= 4900000;
+            keep = pid != 12 && pid != 14 && pid != 16 && pid != 51 && pid != 53 && (pid <= 4900000 || pid > 5000000 );
         }
 
         if (keep) {
