@@ -120,7 +120,8 @@ plt.rcParams.update({
 })
 
 
-def parse_args():
+def parse_args(default_figures=DEFAULT_FIGURES, default_outputs=OUTPUTS):
+    """Command-line options; another script can pass its own default figures and outputs."""
     parser = argparse.ArgumentParser(
         description="Herwig vs Pythia 1D jet-substructure distributions from skim_jss_to_json.C "
                     "outputs, in the paper's plotting style.")
@@ -160,9 +161,10 @@ def parse_args():
                         help="Sample points per by_variable page (default 8).")
     parser.add_argument("--figure", action="append", metavar="VAR,VAR,...",
                         help="One paper figure: a row per listed variable, a column per sample point; "
-                             "repeat for several (default: lha,mass,msd and c2,tau21,tau32).")
-    parser.add_argument("--outputs", nargs="+", choices=OUTPUTS, default=OUTPUTS,
-                        help="Outputs to make (default: all of them).")
+                             "repeat for several (default: "
+                             + " and ".join(",".join(figure) for figure in default_figures) + ").")
+    parser.add_argument("--outputs", nargs="+", choices=OUTPUTS, default=list(default_outputs),
+                        help=f"Outputs to make (default: {' '.join(default_outputs)}).")
     parser.add_argument("--annotate", action="store_true",
                         help="Write the jet selection (and cuts) in every panel.")
     parser.add_argument("--title", default="", help="Extra text line written in every panel.")
@@ -178,7 +180,8 @@ def parse_args():
         parser.error("--columns and --per-page must be at least 1")
     if not 0 < args.ratio_range[0] < args.ratio_range[1]:
         parser.error("--ratio-range needs 0 < LOW < HIGH (log scale)")
-    args.figures = [[v for v in item.split(",") if v] for item in args.figure] if args.figure else DEFAULT_FIGURES
+    args.figures = ([[v for v in item.split(",") if v] for item in args.figure] if args.figure
+                    else [list(figure) for figure in default_figures])
     if not all(args.figures):
         parser.error("every --figure needs at least one variable")
     return args
@@ -572,8 +575,8 @@ def annotation_text(settings, args):
 
 
 # --------------------------------------------------------------------------- #
-def main():
-    args = parse_args()
+def main(default_figures=DEFAULT_FIGURES, default_outputs=OUTPUTS):
+    args = parse_args(default_figures, default_outputs)
     overrides = {}
     for item in args.binning:
         try:

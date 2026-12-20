@@ -3,7 +3,7 @@
 Jet-substructure observables for comparing Pythia and Herwig dark-shower samples.
 
 - `skim_jss_to_json.C` clusters jets in Delphes ROOT files and writes one row of observables per jet to a JSON file.
-- `plot_jss_1d.py` overlays the 1D distributions from those files, with Pythia as solid lines and Herwig as dashed lines, and a Herwig/Pythia ratio panel.
+- `plot_jss_1d.py` overlays the 1D distributions from those files in the paper's style, with Herwig as red solid lines and Pythia as black dashed lines, and optional Herwig/Pythia ratio pads. `plot_jss_4variables.py` uses the same code for an alternative figure with four variables.
 - `batch/` runs the skim on many files with HTCondor.
 
 The observables are the jet mass, soft-drop mass, Les Houches angularity (LHA), $C_2$, and the N-subjettiness ratios $\tau_{21}$ and $\tau_{32}$.
@@ -14,6 +14,7 @@ The observables are the jet mass, soft-drop mass, Les Houches angularity (LHA), 
 |---|---|
 | `skim_jss_to_json.C` | ROOT macro: Delphes file → per-jet JSON |
 | `plot_jss_1d.py` | 1D Pythia vs Herwig distributions from the JSON files |
+| `plot_jss_4variables.py` | alternative figure: LHA, soft-drop mass, $C_2$ and $\tau_{32}$, one row each, one column per sample point |
 | `batch/run_jss_skim_condor.sh` | HTCondor job: skim one file, check the output, copy it to the output directory |
 | `batch/jss_skim.sub` | HTCondor submit file: one job per line of `batch/samples.txt` |
 | `batch/samples.example.txt` | Format of `batch/samples.txt` |
@@ -150,6 +151,8 @@ The output, in `--outdir`:
 `<point>` is the file name of the point's Pythia file, or of its Herwig file if it has none.
 
 Sample-point labels come from `--labels`, one per point, in order; `\n` in a label starts a new line. Without `--labels`, a file name containing `LambdaNPHV_<L>_mpiLambda_<r>` or `LD<L>_MPI_OVER_LD<r>` gives "$\Lambda_D = L$ GeV, $m_{\pi_D}/\Lambda_D = r$", and any other file name is used as it is. `--herwig-label` and `--pythia-label` rename the generators (default "Herwig 7" and "Pythia 8").
+
+`plot_jss_4variables.py` draws an alternative paper figure with the same code: one row each for LHA, the soft-drop mass, $C_2$ and $\tau_{32}$, and one column per sample point, so four points give a 4 × 4 figure. It takes every option of `plot_jss_1d.py`, and by default writes only this figure, as `figures/lha_msd_c2_tau32` in `--outdir`.
 
 Useful options:
 
